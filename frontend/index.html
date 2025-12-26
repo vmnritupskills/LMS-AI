@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Question Generator</title>
+  <style>
+    body { font-family: Arial; padding: 30px; }
+    input, select, button {
+      padding: 10px;
+      margin: 8px 0;
+      width: 300px;
+    }
+    button { background: #007bff; color: white; cursor: pointer; }
+    pre { background: #f4f4f4; padding: 15px; }
+  </style>
+</head>
+
+<body>
+
+<h2>AI Question Generator</h2>
+
+<label>Topic</label>
+<input type="text" id="topic" placeholder="e.g. Arrays">
+
+<label>Difficulty</label>
+<select id="difficulty">
+  <option value="easy">Easy</option>
+  <option value="medium">Medium</option>
+  <option value="hard">Hard</option>
+</select>
+
+<label>Question Type</label>
+<select id="type" onchange="toggleHybrid()">
+  <option value="mcq">MCQ</option>
+  <option value="coding">Coding</option>
+  <option value="hybrid">Hybrid</option>
+</select>
+
+<div id="hybridOptions" style="display:none;">
+  <label>No. of MCQ</label>
+  <input type="number" id="mcqCount" value="2">
+
+  <label>No. of Coding</label>
+  <input type="number" id="codeCount" value="2">
+</div>
+
+<button onclick="generate()">Generate</button>
+
+<h3>Output</h3>
+<pre id="output"></pre>
+
+<script>
+function toggleHybrid() {
+  const type = document.getElementById("type").value;
+  document.getElementById("hybridOptions").style.display =
+    type === "hybrid" ? "block" : "none";
+}
+
+async function generate() {
+  const topic = document.getElementById("topic").value;
+  const type = document.getElementById("type").value;
+  const difficulty = document.getElementById("difficulty").value;
+
+  const payload = {
+    topic,
+    difficulty,
+    type
+  };
+
+  if (type === "hybrid") {
+    payload.mcq_count = parseInt(document.getElementById("mcqCount").value);
+    payload.code_count = parseInt(document.getElementById("codeCount").value);
+  }
+
+  const res = await fetch("http://127.0.0.1:8000/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+
+  const data = await res.json();
+  document.getElementById("output").innerText =
+    JSON.stringify(data, null, 2);
+}
+</script>
+
+</body>
+</html>
